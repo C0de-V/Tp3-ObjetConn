@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Administration - Coffre-fort</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 850px;
+            margin: 30px auto;
+            padding: 0 15px;
+            background: #f5f6fa;
+        }
+
+        h1,
+        h2 {
+            color: #2f3640;
+        }
+
+        .carte {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th,
+        td {
+            border: 1px solid #dcdde1;
+            padding: 10px;
+            text-align: left;
+        }
+
+        th {
+            background: #2f3640;
+            color: white;
+        }
+
+        input {
+            padding: 8px;
+            margin-right: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        button {
+            padding: 8px 14px;
+            background: #273c75;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #192a56;
+        }
+
+        .msg {
+            background: #dff9fb;
+            border-left: 4px solid #00a8ff;
+            padding: 10px;
+            margin-bottom: 15px;
+        }
+
+        .err {
+            background: #ffcccc;
+            border-left: 4px solid #e84118;
+            padding: 10px;
+            margin-bottom: 15px;
+        }
+
+        .ok {
+            color: #44bd32;
+            font-weight: bold;
+        }
+
+        .refuse {
+            color: #e84118;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Serveur d'authentification — Coffre-fort</h1>
+
+    {% if message %}<div class="msg">{{ message }}</div>{% endif %}
+    {% if erreur %}<div class="err">{{ erreur }}</div>{% endif %}
+
+    <div class="carte">
+        <h2>Ajouter un utilisateur (4 à 6 chiffres)</h2>
+        <form action="/ajouter" method="POST">
+            <input type="text" name="utilisateur" placeholder="No utilisateur (ex: 1234)" pattern="[0-9]{4,6}" required>
+            <input type="text" name="mot_de_passe" placeholder="Mot de passe (ex: 5678)" pattern="[0-9]{4,6}" required>
+            <button type="submit">Ajouter</button>
+        </form>
+    </div>
+
+    <div class="carte">
+        <h2>Utilisateurs enregistrés</h2>
+        <table>
+            <tr>
+                <th>Numéro d'utilisateur</th>
+                <th>Mot de passe</th>
+                <th>Modifier le mot de passe</th>
+            </tr>
+            {% for user, mdp in utilisateurs.items() %}
+            <tr>
+                <td>{{ user }}</td>
+                <td>{{ mdp }}</td>
+                <td>
+                    <form action="/modifier" method="POST">
+                        <input type="hidden" name="utilisateur" value="{{ user }}">
+                        <input type="text" name="nouveau_mdp" placeholder="Nouveau (4-6 chiffres)" pattern="[0-9]{4,6}"
+                            required>
+                        <button type="submit">Modifier</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    <div class="carte">
+        <h2>Historique des tentatives d'ouverture</h2>
+        <table>
+            <tr>
+                <th>Date et heure</th>
+                <th>Numéro d'utilisateur</th>
+                <th>Résultat</th>
+            </tr>
+            {% for log in journaux %}
+            <tr>
+                <td>{{ log.date }}</td>
+                <td>{{ log.utilisateur }}</td>
+                <td class="{{ 'ok' if log.statut == 'AUTORISE' else 'refuse' }}">{{ log.statut }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="3">Aucune tentative enregistrée pour le moment.</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+</body>
+
+</html>
